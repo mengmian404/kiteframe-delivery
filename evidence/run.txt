@@ -1,0 +1,38 @@
+git archive f0bd925
+Node.js v26.0.0, npm 11.12.1
+npm ci --ignore-scripts --offline --no-fund --no-audit --cache ../../.npm
+
+added 2 packages in 2s
+npm test
+
+> amber-ring@1.0.0 test
+> node --test test/combat.test.mjs
+
+✔ R2 — floor, gravity, bounds and body separation (1.8284ms)
+✔ R3 — light windup, contact, recovery, miss (0.3521ms)
+✔ R4 — light chip absorption and 6-frame parry boundary (0.1577ms)
+✔ R3 — heavy windup, contact, recovery, miss (0.1144ms)
+✔ R4 — heavy chip absorption and 6-frame parry boundary (0.1345ms)
+✔ R4 — jump over active light, simultaneous exchange (1.3697ms)
+✔ R5 — pause, draw, timeout and restarts (2.6897ms)
+✔ R4/R6 — CPU uses both attacks, blocks, wins two rounds against idle (0.6988ms)
+✔ R6 — practice opponent idles, four unanswered heavies win a round (0.261ms)
+✔ R3/R5 — player can beat the active CPU in two rounds using movement and light attacks (0.7516ms)
+✔ R2/R3/R4 — deterministic input stress: 120 matches, bounds, HP and termination (16.3196ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.9695
+npm run test:browser
+
+> amber-ring@1.0.0 test:browser
+> node test/browser.cjs
+
+R1 PASS | starter + reference WebGL2, localhost assets | 159.0.4402.78
+R2/R3/R6 PASS | practice D, P, J, K | 100 -> 88 -> 62
+R4 PASS | guarded first CPU charge, 94 HP
+R5 PASS | blur pause, CPU 2:0, restart | no external requests or page errors
