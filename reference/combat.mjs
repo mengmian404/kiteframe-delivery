@@ -2,7 +2,7 @@
  * Deterministic 60 Hz simulation. World units are metres in a miniature diorama.
  * Input: {left,right,jump,light,heavy,guard}. Empty objects idle both players.
  */
-export const HZ = 60, LIMIT = 5.15, GAP = 1.45, DURATION = 45 * HZ
+export const HZ = 60, LIMIT = 5.15, GAP = 2.18, DURATION = 45 * HZ
 export const ATTACK = {
   light: {wind:6, active:4, recover:13, reach:2.35, height:0.91, damage:12, chip:2, knock:0.095, stun:11},
   heavy: {wind:18, active:6, recover:24, reach:2.95, height:1.65, damage:26, chip:6, knock:0.17, stun:17}
@@ -156,4 +156,5 @@ export function computer(s){
   if(next==='back'){bot.retreat=11;return {right:true}}
   return {[next]:true}
 }
+
 

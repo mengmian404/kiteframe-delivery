@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,"><title>琥珀擂台 · Amber Ring</title>
+  <link rel="stylesheet" href="/reference/style.css">
+</head><body>
+<main>
+ <header>
+   <h1><svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+     <path d="M16 7 22 2 20 10 28 7 24 13 31 19 24 21 28 29 20 25 16 30 12 25 4 29 8 21 1 19 8 13 4 7 12 10 10 2Z" fill="currentColor"/>
+     <path d="m10 15 4 1m8-1-4 1m-2 4v5" stroke="#0f2427" stroke-width="2.5" stroke-linecap="round"/>
+   </svg>琥珀擂台 <small>AMBER RING</small></h1>
+   <div class="menu"><button id="duel" aria-pressed="true">对战</button><button id="drill" aria-pressed="false">练习</button><button id="pause" title="P 暂停或继续" disabled>Ⅱ　暂停</button></div>
+ </header>
+ <section id="arena" aria-label="林间甲虫擂台">
+   <canvas id="screen" aria-label="翡翠锹甲对阵赤铜独角仙的立体横版格斗场"></canvas>
+   <div id="score">
+     <article id="left" class="combatant">
+      <div><label>1P</label><strong>翡翠锹甲</strong><output>100</output></div>
+      <div class="track"><b></b></div>
+      <div class="stars"><i></i><i></i></div>
+     </article>
+     <div class="clock"><span id="round">第 1 局</span><strong id="timer">45</strong></div>
+     <article id="right" class="combatant">
+      <div><label id="opponent">CPU</label><strong>赤铜独角仙</strong><output>100</output></div>
+      <div class="track"><b></b></div>
+      <div class="stars"><i></i><i></i></div>
+     </article>
+   </div>
+   <div id="event" role="status"></div>
+   <div class="prompt" id="prompt">
+    <div id="tag">苔木林 · 三局两胜</div>
+    <button id="go">开始对战 <kbd>↵</kbd></button>
+   </div>
+   <div id="error" hidden>当前浏览器无法加载 3D 场景。请检查 WebGL2 和本地 Three.js 安装。</div>
+ </section>
+ <footer>
+  <span><kbd>A</kbd><kbd>D</kbd> 移动</span><span><kbd>W</kbd> 跳跃</span><span><kbd>S</kbd> 格挡</span>
+  <span><kbd>J</kbd> 轻击</span><span><kbd>K</kbd> 重击</span><span><kbd>P</kbd> 暂停</span>
+ </footer>
+ <p id="tip">看见金色叹号时准备防守。击中前的最后 0.1 秒按下 S，可让对手眩晕。</p>
+</main>
+<script type="module" src="/reference/play.mjs"></script>
+</body></html>
+

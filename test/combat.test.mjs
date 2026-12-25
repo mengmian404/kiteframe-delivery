@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {create,launch,tick,stage,pause,LIMIT,GAP,DURATION,ATTACK} from '../reference/combat.mjs'
-function start(distance=2){
+function start(distance=2.22){
  const s=create('drill');launch(s);s.players[0].x=-distance/2;s.players[1].x=distance/2
  return s
 }
@@ -79,4 +79,5 @@ test('R6 — practice opponent idles, four unanswered heavies win a round',()=>{
  }
  assert.equal(hits,4);assert.equal(s.winner,0);assert.equal(s.players[0].hp,100)
 })
+
 
