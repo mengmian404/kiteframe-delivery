@@ -212,14 +212,38 @@ function actor(scene,side){
       oval(shell,k===1?rim:under,x,.09+Math.sin(k)*.08,sign*.644,.081,.105,.023)
     }
     for(let k=0;k<3;k++){
-      const leg=group(body,(k-1)*.56,-.22,.31*sign)
-      const dx=(k-1)*.29
-      const knee=[dx,-.11,sign*.32],ankle=[dx*1.52,-.56,sign*.42]
-      rod(leg,dark,[0,0,0],knee,.1,.123)
-      rod(leg,dark,knee,ankle,.123,.068)
-      oval(leg,under,...knee,.13,.14,.14)
-      oval(leg,black,...ankle,.184,.103,.125)
-      leftLegs.push({leg,sign,k})
+      const hip=new T.Vector3((k-1)*.56,-.22,.31*sign)
+      const knee=new T.Vector3(),ankle=new T.Vector3(),axis=new T.Vector3(),up=new T.Vector3(0,1,0)
+      const first=shape(pivot,new T.CylinderGeometry(.123,.1,1,7),dark)
+      const second=shape(pivot,new T.CylinderGeometry(.068,.123,1,7),dark)
+      const joint=oval(pivot,under,0,0,0,.13,.14,.14)
+      const foot=oval(pivot,black,0,0,0,.184,.103,.125)
+      function segment(mesh,a,b){
+        axis.subVectors(b,a)
+        mesh.position.lerpVectors(a,b,.5)
+        mesh.scale.y=axis.length()
+        mesh.quaternion.setFromUnitVectors(up,axis.normalize())
+      }
+      // The feet stay planted in pivot space as the carapace pitches.
+      const shoulder=hip.clone()
+      leftLegs.push((p,t,stance,dead)=>{
+        shoulder.copy(hip).applyMatrix4(body.matrix)
+        const phase=p.stride+PI*k+(sign<0?PI:0)
+        const stride=p.walking ? .19*Math.sin(phase):0
+        const lift=p.walking ? .16*Math.max(0,Math.cos(phase)):0
+        if(dead){
+          ankle.set((k-1)*.89,-.78+.038*Math.cos(phase+t*7),.69*sign).applyMatrix4(body.matrix)
+          knee.set((k-1)*.71,-.34,.57*sign).applyMatrix4(body.matrix)
+        }else{
+          ankle.set(-.145+(k-1)*.96+stride+stance*.09,.101+lift+(p.y>.1 ? .175:0),sign*.73)
+          knee.lerpVectors(shoulder,ankle,.48)
+          knee.y+=.15+.02*Math.sin(t*2.9+phase)
+          knee.z+=sign*.145
+          knee.x+=(k-1)*.087
+        }
+        foot.position.copy(ankle);joint.position.copy(knee)
+        segment(first,shoulder,knee);segment(second,knee,ankle)
+      })
     }
   }
   oval(head,dark,.03,.025,0,.53,.48,.52)
@@ -275,23 +299,20 @@ function actor(scene,side){
     root.position.x=p.x
     pivot.position.y=p.y
     shadow.scale.setScalar(1/(1+p.y*.42))
-    body.position.y=.88+breath+.07*Math.abs(step)-.15*wind-(guardOn?.154:0)- (dead?.19:0)
-    body.position.x=-.14+thrust*(heavy?.26:.13)-wind*.14-recoil*.19
+    body.position.y=.88+breath+.07*Math.abs(step)-.15*wind-(guardOn ? .154:0)- (dead ? .19:0)
+    body.position.x=-.14+thrust*(heavy ? .26:.13)-wind*.14-recoil*.19
     body.rotation.z=dead?2.86:recoil*.44+wind*.17-thrust*.186+step*.052
     shell.rotation.z=.11*Math.sin(t*3.2+side)+wind*.15
-    head.rotation.z=wind*(heavy?-.56:-.2)+thrust*(heavy?.43:.16)+(guardOn?-.36:0)+breath
-    head.position.x=.52+thrust*(heavy?.22:.11)-(guardOn?.08:0)
+    head.rotation.z=wind*(heavy?-.56:-.2)+thrust*(heavy ? .43:.16)+(guardOn?-.36:0)+breath
+    head.position.x=.52+thrust*(heavy ? .22:.11)-(guardOn ? .08:0)
     weapon.rotation.z=.045*Math.sin(t*4)+thrust*.1-wind*.13
-    weapon.scale.x=.69+thrust*(heavy?.51:.28)
+    weapon.scale.x=.69+thrust*(heavy ? .51:.28)
     badge.visible=heavy&&state==='wind'
     badge.scale.setScalar(1+wind*.52)
     guard.visible=guardOn;guard.scale.setScalar(p.guard<=6?1.16:.96)
-    hurt.visible=p.flash>0;hurt.material.uniforms.alpha.value=p.flash/8
-    for(const {leg,k,sign} of leftLegs){
-      const phase=p.stride+PI*k+(sign<0?PI:0)
-      leg.rotation.z=p.walking?.39*Math.cos(phase):.035*Math.cos(t*2+k)
-      leg.position.y=-.22+(p.walking?.16*Math.max(0,Math.sin(phase)):0)+(p.y>.1?.11:0)+(guardOn?.12:0)
-    }
+    hurt.visible=p.flash>0&&!dead;hurt.material.uniforms.alpha.value=p.flash/8
+    body.updateMatrix()
+    for(const placeFeet of leftLegs)placeFeet(p,t,thrust,dead)
     stunStars.forEach((m,i)=>{
       m.visible=state==='dazed';m.rotation.z=t*3
       m.position.x=.39*Math.cos(t*8+i*TAU/3);m.position.z=.39*Math.sin(t*8+i*TAU/3)
@@ -303,7 +324,7 @@ function sparks(scene){
   const rays=Array.from({length:11},(_,i)=>oval(fx,'!#ffec83',0,0,0,.05,.24,.04,facet))
   return s=>{
     const hit=s.event
-    fx.visible=!!hit && s.frame-hit.at<14
+    fx.visible=!!hit && s.phase==='fight' && s.frame-hit.at<14
     if(!fx.visible)return
     fx.position.set(hit.x,hit.y,.9)
     const k=(s.frame-hit.at)/14,r=.22+.94*k
@@ -337,11 +358,10 @@ export function makeStage(canvas){
   new ResizeObserver(resize).observe(canvas)
   return (s,t)=>{
     const n=s.event?s.frame-s.event.at:50
-    const shake=n<8&&s.event.kind==='hit'?(1-n/8)*(s.event.type==='heavy'?.108:.043):0
+    const shake=s.phase==='fight'&&n<8&&s.event.kind==='hit'?(1-n/8)*(s.event.type==='heavy' ? .108:.043):0
     camera.position.set(Math.sin(n*3)*shake,3.97+Math.cos(n*4)*shake,14.4)
     camera.lookAt(0,1.1,0)
     forest(t);left(s.players[0],t);right(s.players[1],t);fx(s)
     renderer.render(scene,camera)
   }
 }
-

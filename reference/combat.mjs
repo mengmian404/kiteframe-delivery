@@ -156,5 +156,3 @@ export function computer(s){
   if(next==='back'){bot.retreat=11;return {right:true}}
   return {[next]:true}
 }
-
-

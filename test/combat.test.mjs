@@ -81,3 +81,30 @@ test('R6 — practice opponent idles, four unanswered heavies win a round',()=>{
 })
 
 
+test('R3/R5 — player can beat the active CPU in two rounds using movement and light attacks',()=>{
+ const s=create(),frames=[]
+ for(let round=0;round<2;round++){
+  launch(s)
+  while(s.phase==='fight'){
+   const [p,q]=s.players
+   tick(s,q.x-p.x>2.33?{right:true}:{light:true})
+  }
+  assert.equal(s.winner,0);frames.push(s.frame)
+ }
+ assert.deepEqual(frames,[250,287]);assert.equal(s.phase,'over')
+})
+test('R2/R3/R4 — deterministic input stress: 120 matches, bounds, HP and termination',()=>{
+ let seed=821
+ function bits(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed>>>16}
+ for(let n=0;n<120;n++){
+  const s=create();launch(s)
+  for(let i=0;i<DURATION && s.phase==='fight';i++){
+   const r=bits()
+   tick(s,{left:r%7===1,right:r%3===2,guard:r%13===7,light:r%4===1,heavy:r%6===2,jump:r%12===3})
+   const [a,b]=s.players
+   assert.ok(a.x>=-LIMIT&&b.x<=LIMIT&&b.x-a.x>=GAP-1e-8)
+   for(let p of [a,b])assert.ok(p.hp>=0&&p.hp<=100&&p.y>=0&&p.y<2.2)
+  }
+  assert.equal(s.phase,'round')
+ }
+})
