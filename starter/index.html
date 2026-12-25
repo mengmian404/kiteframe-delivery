@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<title>琥珀擂台 · 起始工程</title>
+<style>body{margin:0;overflow:hidden;background:#163631}strong{position:absolute;top:5%;left:5%;color:#f8dfae;font:22px system-ui}</style>
+<strong>琥珀擂台　/　起始工程</strong>
+<script type="module">
+import * as T from '/three.module.js'
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,50)
+camera.position.set(0,3.8,15)
+camera.lookAt(0,1,0)
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
+document.body.appendChild(renderer.domElement)
+scene.add(new T.HemisphereLight(0xffffed,0x442011,2))
+function solid(geometry,color,x,y){
+  const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({color}))
+  mesh.position.set(x,y,0)
+  scene.add(mesh)
+}
+solid(new T.CylinderGeometry(6.5,6.8,1,24),0x985e37,0,-.5)
+for(const x of [-2.55,2.55])solid(new T.IcosahedronGeometry(.8,0),x<0?0x26c6bf:0xf77845,x,.8)
+// 从这里接入动作状态、空间判定、轮次、输入与新模型。
+function resize(){
+  renderer.setSize(innerWidth,innerHeight)
+  camera.aspect=innerWidth/innerHeight
+  camera.updateProjectionMatrix()
+  renderer.render(scene,camera)
+}
+resize();onresize=resize
+</script></html>

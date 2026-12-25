@@ -1,0 +1,17 @@
+{
+  "name": "amber-ring",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/combat.test.mjs",
+    "test:browser": "node test/browser.cjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  }
+}
