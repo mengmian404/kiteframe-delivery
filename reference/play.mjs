@@ -1,4 +1,4 @@
-import {create,launch,tick,pause,HZ} from './combat.mjs'
+import {create,launch,tick,pause,HZ,stage,ATTACK} from './combat.mjs'
 import {makeStage} from './scene.mjs'
 const el=id=>document.getElementById(id)
 const keyNames={KeyA:'left',KeyD:'right',KeyW:'jump',KeyS:'guard',KeyJ:'light',KeyK:'heavy'}
@@ -47,7 +47,11 @@ function sync(){
       el('go').replaceChildren(document.createTextNode(txt),Object.assign(document.createElement('kbd'),{textContent:'↵'}))
     }
   }
-  put(el('tip'),drill?'靠近后按 J 或 K。攻击击退对方后继续走近。点上方模式名可从头开始。':'看见金色叹号时准备防守。命中前的最后 0.1 秒按下 S，可让对手眩晕。')
+  const summary=s.stats[0]
+  const help=drill?'按 D 靠近。J 轻击扣 12，K 重击扣 26。收招结束后才能再次出招。':'对手会记住重复的招式。叹号亮起青环时按 S，反制后向前一步再按 K 追击。'
+  put(el('tip'),!ready&&!active?
+    '本局战报　命中 '+summary.hits+' 次　·　格挡 '+summary.blocks+' 次　·　完美反制 '+summary.parries+' 次　·　造成 '+(100-s.players[1].hp)+' 点伤害':help)
+  el('coach').hidden=!interactive||!drill
   updateHUD()
 }
 function updateHUD(){
@@ -59,9 +63,22 @@ function updateHUD(){
   put(el('timer'),String(seconds()).padStart(2,'0'))
   put(el('round'),'第 '+s.round+' 局')
   const e=s.event
+  if(!el('coach').hidden){
+    const [p,q]=s.players,d=q.x-p.x
+    const state=stage(p)
+    const label={air:'腾空',wind:'蓄力',active:'出招',recover:'收招',guard:'防守',walk:'移动',idle:'就绪'}
+    const range=d<=ATTACK.light.reach?'轻重击均可':d<=ATTACK.heavy.reach?'仅重击可达':'向右靠近'
+    put(el('reach'),range)
+    put(el('action'),label[state]||'等待')
+    put(el('hits'),'命中 '+s.stats[0].hits)
+  }
   let msg=''
   if(e&&s.frame-e.at<31&&s.phase==='fight'&&!s.pause){
-    msg=e.trade?'同时命中':e.kind==='parry'?'完美反制':e.kind==='block'?'格挡  −'+e.damage:(e.type==='heavy'?'重击':'轻击')+'  −'+e.damage
+    const mine=(e.side===1)===(e.kind==='hit')
+    const who=mine?'我方':'对手'
+    const tone=e.trade?'trade':mine?'mine':'rival'
+    if(el('event').dataset.tone!==tone)el('event').dataset.tone=tone
+    msg=e.trade?'同时命中':who+' · '+(e.kind==='parry'?'完美反制':e.kind==='block'?'格挡  −'+e.damage:(e.type==='heavy'?'重击':'轻击')+'  −'+e.damage)
   }
   put(el('event'),msg)
 }
@@ -72,7 +89,7 @@ window.addEventListener('keydown',e=>{
     e.preventDefault()
     if(s.phase==='fight'&&!s.pause)tap[key]=buttons[key]=true
   }else if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();toggle()}
-  else if(e.code==='Enter'){e.preventDefault();start()}
+  else if(e.code==='Enter'){e.preventDefault();if(s.pause||s.phase!=='fight')start()}
 })
 window.addEventListener('keyup',e=>{delete buttons[keyNames[e.code]]})
 function unfocus(){pause(s,true);clear();sync()}

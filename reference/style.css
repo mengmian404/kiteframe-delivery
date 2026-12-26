@@ -52,3 +52,10 @@ kbd{display:inline-grid;place-items:center;font:800 .95em/1 "Segoe UI",sans-seri
 
 #event:not(:empty){left:50%;width:max-content;transform:translateX(-50%);padding:.2em .8em;border-radius:2em;background:#0a2529e8;color:var(--cream);font-size:1.76cqw;box-shadow:0 .16em .64em #08191f50}
 .track b[style^='width: 0%'],.track b[style^='width: 100%']{transition:none}
+#coach{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;gap:1em;z-index:1;background:#071e23ea;border:1px solid #99e0ce55;box-shadow:0 .35em 1em #030c1070;color:var(--cream);font-weight:650;font-size:clamp(11px,1.4cqw,17px);padding:.58em 1.25em;border-radius:2em}
+#coach strong{color:var(--sea)}
+#coach span{border-left:1px solid #bdf4f252;padding-left:1em}
+#hits{font-variant-numeric:tabular-nums;color:var(--gold)}
+#event[data-tone=mine]:not(:empty){color:var(--sea)}
+#event[data-tone=rival]:not(:empty){color:#ffad83}
+@media(prefers-reduced-motion:reduce){.track b,button{transition:none}}

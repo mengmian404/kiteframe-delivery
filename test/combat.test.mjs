@@ -42,6 +42,7 @@ test('R4 — jump over active light, simultaneous exchange',()=>{
  const s=start();go(s,14,{light:true},{jump:true});assert.equal(s.players[1].hp,100)
  const trade=start();go(trade,7,{light:true},{light:true})
  assert.deepEqual(trade.players.map(x=>x.hp),[88,88]);assert.ok(trade.event.trade)
+ assert.deepEqual(trade.stats.map(x=>x.hits),[1,1])
 })
 test('R5 — pause, draw, timeout and restarts',()=>{
  const s=start();pause(s,true)
@@ -81,17 +82,66 @@ test('R6 — practice opponent idles, four unanswered heavies win a round',()=>{
 })
 
 
-test('R3/R5 — player can beat the active CPU in two rounds using movement and light attacks',()=>{
- const s=create(),frames=[]
+function match(policy){
+ const s=create(),rounds=[]
  for(let round=0;round<2;round++){
-  launch(s)
+  launch(s);let attacks=0
+  assert.equal(s.brain.streak,0)
+  assert.equal(s.stats[1].parries,0)
   while(s.phase==='fight'){
    const [p,q]=s.players
-   tick(s,q.x-p.x>2.33?{right:true}:{light:true})
+   tick(s,policy(q.x-p.x,attacks))
+   if(p.attack?.age===1)attacks++
   }
-  assert.equal(s.winner,0);frames.push(s.frame)
+  rounds.push([s.frame,...s.players.map(p=>p.hp),s.stats[1].parries])
  }
- assert.deepEqual(frames,[250,287]);assert.equal(s.phase,'over')
+ assert.equal(s.phase,'over')
+ return rounds
+}
+test('R3/R4/R5 — a repeated close jab is punishable, alternating range and attack wins',()=>{
+ const jab=d=>d>2.33?{right:true}:{light:true}
+ const mix=(d,n)=>n%2===0?jab(d):d>2.88?{right:true}:{heavy:true}
+ assert.deepEqual(match(jab),[[396,0,16,4],[374,0,16,4]])
+ assert.deepEqual(match(mix),[[392,12,0,1],[373,24,0,1]])
+ for(const key of ['light','heavy']){
+  for(const [,player,cpu] of match(()=>({[key]:true})))assert.ok(!player&&cpu>0)
+ }
+})
+test('R4 — read an existing wind-up only, forget old hits and respect recovery',()=>{
+ function pose(){
+  const s=start();s.mode='duel'
+  Object.assign(s.brain,{lastHit:0,streak:2,pattern:'light',cooldown:10})
+  return s
+ }
+ const s=pose()
+ go(s,4,{light:true},{})
+ assert.equal(s.players[1].guard,0)
+ tick(s)
+ assert.equal(s.players[1].guard,1)
+ tick(s);tick(s)
+ assert.equal(s.event.kind,'parry');assert.equal(s.stats[1].parries,1)
+ for(const mode of ['expired','changed','recovering','distant']){
+  const t=pose()
+  go(t,4,{light:true},{})
+  if(mode==='expired')t.frame=106
+  if(mode==='changed')t.brain.pattern='heavy'
+  if(mode==='recovering')t.players[1].attack={type:'heavy',age:30,used:true}
+  if(mode==='distant')t.players[1].x=3.2
+  tick(t)
+  assert.equal(t.players[1].guard,0)
+ }
+})
+test('R4 — parry the opening heavy by its six-frame cue, punish and reset the scoreboard',()=>{
+ const s=create();launch(s)
+ while(s.frame<120 && s.players[1].attack?.age!==13)tick(s)
+ assert.equal(s.players[1].attack?.type,'heavy')
+ for(let n=0;n<6;n++)tick(s,{guard:true})
+ assert.equal(s.players[0].hp,100);assert.equal(s.stats[0].parries,1)
+ for(let n=0;n<5;n++)tick(s,{right:true})
+ for(let n=0;n<19;n++)tick(s,{heavy:true})
+ assert.equal(s.players[1].hp,74);assert.equal(s.stats[0].hits,1)
+ s.time=1;tick(s);launch(s)
+ assert.deepEqual(s.stats[0],{hits:0,blocks:0,parries:0})
 })
 test('R2/R3/R4 — deterministic input stress: 120 matches, bounds, HP and termination',()=>{
  let seed=821

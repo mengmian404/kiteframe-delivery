@@ -18,7 +18,8 @@ export function create(mode='duel'){
   return {
     mode, players:[beetle(1),beetle(-1)], wins:[0,0], phase:'ready',
     round:1, time:DURATION, frame:0, pause:false, winner:null, event:null,
-    brain:{cooldown:20, index:0, guard:0, retreat:0}
+    stats:[0,1].map(()=>({hits:0,blocks:0,parries:0})),
+    brain:{cooldown:20,index:0,guard:0,retreat:0,lastHit:-101,pattern:null,streak:0,counter:false}
   }
 }
 export function launch(s){
@@ -124,6 +125,27 @@ function advance(p){
   const a=ATTACK[p.attack.type]
   if(++p.attack.age>=a.wind+a.active+a.recover)p.attack=null
 }
+// Log each side separately, including two simultaneous hits. The opponent
+// observes contact only, never a key press or an attack outside its reach.
+function record(s,hit,i){
+  if(!hit)return
+  if(hit.kind==='hit')s.stats[i].hits++
+  else s.stats[1-i][hit.kind==='block'?'blocks':'parries']++
+  const bot=s.brain
+  if(i!==0||s.mode!=='duel')return
+  if(hit.kind==='hit'){
+    bot.streak=s.frame-bot.lastHit<=105 && hit.type===bot.pattern?bot.streak+1:1
+    bot.lastHit=s.frame
+    bot.pattern=hit.type
+  }
+  if(hit.kind==='parry'){
+    bot.streak=1
+    bot.pattern=hit.type
+    bot.lastHit=s.frame
+    bot.counter=true
+    bot.guard=bot.retreat=0
+  }
+}
 // All attacks are sampled before damage so simultaneous strikes can trade.
 export function tick(s,a={},b=undefined){
   if(s.pause || s.phase!=='fight')return
@@ -131,6 +153,7 @@ export function tick(s,a={},b=undefined){
   const [p,q]=s.players
   update(p,a);update(q,b);separate(p,q)
   const l=strike(p,q),r=strike(q,p)
+  record(s,l,0);record(s,r,1)
   if(l)resolve(p,q,l)
   if(r)resolve(q,p,r)
   if(l||r)s.event={...(l||r),trade:!!(l&&r),at:s.frame+1}
@@ -142,14 +165,26 @@ export function tick(s,a={},b=undefined){
 // shielding and occasionally backs out. It cannot read the player's inputs.
 export function computer(s){
   const [p,q]=s.players,d=q.x-p.x,bot=s.brain
-  if(q.stun||q.attack||q.y>0)return {}
+  if(q.stun||q.attack||q.y>0){bot.counter=false;return {}}
+  // React to a visible wind-up after two similar hits. No cancelling an
+  // existing action. Changing attack, backing off or waiting beats this read.
+  if(bot.counter){
+    if(!p.parried)bot.counter=false
+    else if(d>ATTACK.heavy.reach-.1)return {left:true}
+    else {bot.counter=false;bot.cooldown=16;return {heavy:true}}
+  }
   if(bot.guard>0){bot.guard--;return {guard:true}}
   if(bot.retreat>0){bot.retreat--;return {right:q.x<LIMIT-.1}}
+  if(bot.streak>=2 && s.frame-bot.lastHit<=105 && p.attack && p.attack.type===bot.pattern &&
+      d<=ATTACK[bot.pattern].reach && p.attack.age>=ATTACK[bot.pattern].wind-2 && stage(p)==='wind'){
+    bot.guard=5
+    return {guard:true}
+  }
   if(bot.cooldown>0){bot.cooldown--;return {left:d>2.1}}
   if(d>2.76)return {left:true}
   const plan=['heavy','light','block','light','heavy','back','light']
   const next=plan[bot.index%plan.length]
-  if(next==='light' && d>2.18)return {left:true}
+  if(next==='light' && d>ATTACK.light.reach-.04)return {left:true}
   bot.index++
   bot.cooldown=8+Math.max(0,3-s.round)*3
   if(next==='block'){bot.guard=19;return {guard:true}}

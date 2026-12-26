@@ -284,6 +284,7 @@ function actor(scene,side){
   const badge=group(pivot,0,2.29,0)
   rod(badge,yellow,[0,.01,0],[0,.326,0],.047,.108)
   oval(badge,pale,0,-.116,0,.065,.065,.066,facet)
+  const cue=shape(badge,new T.TorusGeometry(.345,.025,8,40),'!#8affe8',0,.1,0)
   const stunStars=[]
   for(let i=0;i<3;i++)stunStars.push(oval(pivot,yellow,0,2.15,0,.1,.155,.1,facet))
   const hurt=shape(pivot,new T.PlaneGeometry(3,2.7),radial('#ff8939',.66),0,.93,.8)
@@ -307,9 +308,11 @@ function actor(scene,side){
     head.position.x=.52+thrust*(heavy ? .22:.11)-(guardOn ? .08:0)
     weapon.rotation.z=.045*Math.sin(t*4)+thrust*.1-wind*.13
     weapon.scale.x=.69+thrust*(heavy ? .51:.28)
-    badge.visible=heavy&&state==='wind'
+    badge.visible=heavy&&hit.age<=rule.wind
+    cue.visible=heavy&&hit.age>rule.wind-6
     badge.scale.setScalar(1+wind*.52)
     guard.visible=guardOn;guard.scale.setScalar(p.guard<=6?1.16:.96)
+    guard.material=paint(p.guard<=6?'!#fff2aa':'!#b5f8ff')
     hurt.visible=p.flash>0&&!dead;hurt.material.uniforms.alpha.value=p.flash/8
     body.updateMatrix()
     for(const placeFeet of leftLegs)placeFeet(p,t,thrust,dead)
@@ -346,6 +349,7 @@ export function makeStage(canvas){
   const rim=new T.DirectionalLight(0xffcc7b,2.64);rim.position.set(2,5,-5)
   scene.add(sky,key,rim)
   const forest=backdrop(scene),left=actor(scene,1),right=actor(scene,-1),fx=sparks(scene)
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
   function resize(){
     const {clientWidth:w,clientHeight:h}=canvas
     camera.aspect=w/h
@@ -358,7 +362,7 @@ export function makeStage(canvas){
   new ResizeObserver(resize).observe(canvas)
   return (s,t)=>{
     const n=s.event?s.frame-s.event.at:50
-    const shake=s.phase==='fight'&&n<8&&s.event.kind==='hit'?(1-n/8)*(s.event.type==='heavy' ? .108:.043):0
+    const shake=!reduced.matches&&s.phase==='fight'&&n<8&&s.event.kind==='hit'?(1-n/8)*(s.event.type==='heavy' ? .108:.043):0
     camera.position.set(Math.sin(n*3)*shake,3.97+Math.cos(n*4)*shake,14.4)
     camera.lookAt(0,1.1,0)
     forest(t);left(s.players[0],t);right(s.players[1],t);fx(s)
