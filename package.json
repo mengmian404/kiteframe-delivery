@@ -1,0 +1,23 @@
+{
+  "name": "cape-run",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/race.test.mjs",
+    "test:browser": "node test/browser.cjs",
+    "starter": "node server.mjs --starter",
+    "starter:pack": "node test/pack-starter.mjs",
+    "test:starter": "node test/handout.cjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1"
+  }
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>岬角杯 · 起始工程</title>
+<link rel="icon" href="data:,">
+<style>body{margin:0;background:#12404a;color:white;font:600 16px system-ui}canvas{display:block}header{position:absolute;inset:1.25em auto auto 1.25em;background:#082936df;border-left:4px solid #ffce43;padding:.6em 1em;font-size:clamp(12px,2vw,16px)}</style>
+<header>岬角杯　/　起始工程　·　直道与车辆占位</header>
+<canvas></canvas>
+<script type="module">
+import * as T from '/three.module.js'
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.1,200)
+const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true})
+scene.background=new T.Color(0x84cfdf)
+scene.add(new T.HemisphereLight(0xfff7e7,0x71a8ae,1.7))
+const sky=new T.DirectionalLight(0xffffee,2);sky.position.set(-6,7,-1);scene.add(sky)
+function box(w,h,d,x,y,z,color){
+  const obj=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color}))
+  obj.position.set(x,y,z);scene.add(obj);return obj
+}
+box(120,.1,140,0,-.72,0,0x067888)
+box(12,.32,80,0,-.16,0,0x444954)
+for(let row=0;row<2;row++)for(let i=0;i<24;i++)box(.5,.02,.5,i*.5-5.75,.01,row*.5,(i+row)%2?0xfdf5dc:0x183141)
+for(let i=0;i<4;i++)box(1.9,1,4.2,i%2?2:-2,.5,4+i*6,[0xff8f18,0x295499,0xe84a39,0x6fdcbb][i])
+camera.position.set(9,15,38);camera.lookAt(0,0,13)
+function render(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.render(scene,camera)}
+onresize=render;render()
+</script></html>

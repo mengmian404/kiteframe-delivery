@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a2433">
+<link rel="icon" href="data:,">
+<title>岬角杯 · CAPE RUN</title>
+<link rel="stylesheet" href="/reference/style.css">
+<body data-phase="grid">
+<canvas id="world" aria-label="海岸公路三维赛车场"></canvas>
+<div class="shade"></div>
+<main id="title">
+  <header><svg viewBox="0 0 50 28" aria-hidden="true"><path d="M1 22 20 3h9L10 22zm14 0L34 3h9L24 22zm16 0 11-11 6 11Z" fill="currentColor"/></svg>COASTAL MOTOR CLUB<span></span> 07</header>
+  <div class="poster">
+    <div class="series">公 路 锦 标 赛　 /　 第 一 站</div>
+    <h1>CAPE<br><em>RUN</em></h1>
+    <h2>岬角杯 <i></i> <small>滨海环线</small></h2>
+    <div class="course">3 圈 <b></b> 4 车 <b></b> <span id="metres">858</span> m / 圈</div>
+    <button class="go" id="start" disabled><span id="ready">准备赛道中</span> <span class="goKey">ENTER ↵</span><span class="arrow">➜</span></button>
+    <button class="help" id="help">操作指南 <span>H</span></button>
+  </div>
+  <aside id="record" hidden><span>个人最佳</span><b id="pb"></b></aside>
+  <footer>07 <b>/</b> 琥珀橘　·　海岸公开组</footer>
+</main>
+<section id="hud" hidden>
+  <div class="pos"><label>名次</label><strong id="rank">2</strong><span> / 4</span><hr><label>圈数</label><strong id="lap">1</strong><span> / 3</span></div>
+  <div class="clock"><strong id="time">0:00.000</strong><div id="last">首圈计时</div></div>
+  <button id="pause" aria-label="暂停比赛">Ⅱ</button>
+  <div id="navigator" hidden>
+    <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M9 36V21Q9 13 17 13H35M25 4L35 13L25 22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/></svg>
+    <div><span id="curve"></span><strong id="distance"></strong></div>
+    <div class="target"><span id="advice">建议弯速</span><strong id="limit"></strong><i> km/h</i></div>
+  </div>
+  <div id="split" hidden><span id="splitName"></span><strong id="splitTime"></strong></div>
+  <div id="blind" hidden><span id="leftCar" hidden></span><span id="rightCar" hidden></span></div>
+  <div id="map"><svg id="mapSVG" aria-label="赛道及车辆位置"></svg></div>
+  <div class="dials">
+    <div id="hint"></div>
+    <div id="speedbox"><strong id="speed">0</strong><div>KM/H</div></div>
+    <div class="energy"><div id="energy"></div></div>
+    <div class="cell"><span id="fuel">氮气 45%</span><span id="boostKey">SPACE</span></div>
+  </div>
+  <div class="tips" id="tips">W 加速　A D 转向　S 刹车　空格 氮气　C 回正　P 暂停</div>
+  <div id="progress" aria-label="本圈进度"><div id="progressBar"></div></div>
+  <button id="rescue" aria-label="安全回正">回正</button>
+  <div id="count"></div>
+</section>
+<div id="touch" hidden><div><button data-control="left">◀</button><button data-control="right">▶</button></div><div><button data-control="boost">氮气</button><button data-control="brake">刹车</button><button class="gas" data-control="gas">油门</button></div></div>
+<section id="cover" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+   <small id="eyebrow">CAPE RUN　 /　07</small>
+   <h2 id="sheet-title"></h2>
+   <div id="controls">
+    <p>三圈抢先冲线。上方的弯道牌变红时点刹，车头对准出口再给油。跟在前车后方收集尾流，移出车道后加速超车。</p>
+    <p>左右的色标提示后车靠近。每圈三段，绿色负数表示比此前最快圈的同一点更快。</p>
+    <dl><dt>W ↑ / S ↓</dt><dd>加速 / 刹车</dd><dt>A D / ← →</dt><dd>转向</dd><dt>空格</dt><dd>配合油门喷射，耗尽后松开</dd><dt>C</dt><dd>减速回到安全车道</dd><dt>P / Esc</dt><dd>暂停或继续</dd><dt>R</dt><dd>重新发车</dd></dl>
+   </div>
+   <div id="results" hidden></div>
+   <p id="recap" hidden></p>
+   <button class="go" id="proceed">继续</button>
+   <div class="actions"><button class="help" id="restart">重新发车　R</button><button class="help" id="garage">返回发车区</button></div>
+  </div>
+</section>
+<div id="error" role="alert" hidden>三维画面暂不可用。请确认浏览器已开启 WebGL2，然后重新加载。</div>
+<script type="module" src="/reference/drive.mjs"></script>
