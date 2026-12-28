@@ -1,0 +1,58 @@
+Windows x64 | clean checkout 0d9bde08ef86a155a88b579172a3afb8927a72f7
+Node v26.0.0 | npm 11.12.1
+>>> npm ci --ignore-scripts --offline --no-fund --no-audit
+
+added 2 packages in 4s
+>>> npm test
+
+> cape-run@1.0.0 test
+> node --test test/race.test.mjs
+
+✔ grid, lights, pause, resume and reset never leak motion or clock ticks (4.7018ms)
+✔ a deterministic 4 Hz keyboard run wins a three-lap race with 24 ordered gates (46.5503ms)
+ℹ Winner 72.930 s, splits 25.006 / 23.899 / 24.025
+✔ steering while flooring the throttle without braking induces skids and loses (28.1572ms)
+ℹ No braking, 78.868 s, rank 2
+✔ holding gas alone leaves the road and cannot beat the field (20.7926ms)
+✔ AI changes lanes, clears a stalled grid and gains places without teleporting (20.4742ms)
+✔ steering builds and persists, brakes override throttle, right bend pushes left (0.8523ms)
+✔ off-road drag and recovery do not advance gates, add speed or refill nitro (1.7147ms)
+✔ slipstream requires moving and aligned traffic, boost costs energy and expires (1.8671ms)
+✔ rear and side contact also work across the lap seam (0.5917ms)
+✔ crossing a finish after skipping gates, or recrossing a gate, earns no credit (0.5652ms)
+✔ a rear impact taking the car back across a gate is resolved before lap timing (0.7738ms)
+✔ photo finish ranks by sub-frame crossing time even if the later car travels farther (0.3088ms)
+✔ a recovery right before a gate neither passes it nor spends or earns energy (2.1904ms)
+✔ an empty tank cannot pulse on and off while held in a slipstream (0.4806ms)
+✔ 20,000 crowded starts including walls, recovery and lapped traffic (154.2878ms)
+ℹ seed 102 | 120000 pairs clear at 0.00001 m tolerance
+✔ sector milliseconds sum to the lap and deltas use one earlier completed lap (17.2786ms)
+✔ corner signs match geometry and brake prompts depend on approach speed (0.4471ms)
+✔ side warning handles the lap seam, hides finishers and picks nearest traffic (0.4186ms)
+✔ time display rounds at minute boundaries and never prints signed zero as a gain (0.187ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 496.8444
+>>> npm run test:browser
+
+> cape-run@1.0.0 test:browser
+> node test/browser.cjs
+
+PASS live Edge/Chrome 159.0.4402.78 | WebGL2 starter + game, reference isolation, throttle, boost, brake, focus pause and reset
+PASS telemetry | 5 turns, 46 brake cues, 3 traffic samples, 8 live splits and 9 sector times verified
+PASS garage | personal best after reload, countdown frozen during focus loss
+PASS touch emulation | portrait, landscape, 3 simultaneous inputs, release, recovery, pause, storage disabled
+PASS keyboard replay | 292 updates | position 1/4 | results 0:25.006, 0:23.899, 0:24.025, 1:12.930 | restart 1/3
+PASS network + rendering | zero off-host requests and zero page errors
+>>> npm run starter:pack
+>>> in generated folder: npm ci --ignore-scripts --omit=dev --offline --no-fund --no-audit
+>>> in full checkout: npm run test:starter -- <generated-folder>
+
+added 1 package in 4s
+PASS starter-only | three installed, no reference, evidence, tests or playwright-core in handout | WebGL2 at / and /starter/ | 6 disallowed paths returned 404
+PASS git status --porcelain returned no changes
